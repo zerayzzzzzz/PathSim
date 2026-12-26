@@ -1,0 +1,136 @@
+{
+    "ats": [
+        {
+            "IsScript": false,
+            "explain": "广度优先搜索\n搜索步数最少的路径，不适用有代价网格\n适配正交四边形网格、六边形网格与等轴测地图，需地图结构为一维数组",
+            "maps": [
+                1,
+                2,
+                3,
+                4
+            ],
+            "mask": 1,
+            "name": "BFS_2D_Arr1D",
+            "scriptPath": ""
+        },
+        {
+            "IsScript": false,
+            "explain": "迪杰斯特拉\nBFS加权版，可以找到代价最小路径\n适配正交四边形网格、六边形网格与等轴测地图，需地图结构为一维数组",
+            "maps": [
+                1,
+                2,
+                3,
+                4
+            ],
+            "mask": 2,
+            "name": "Dijkstra_2D_Arr1D",
+            "scriptPath": ""
+        },
+        {
+            "IsScript": false,
+            "explain": "A*\nDijkstra加启发，可以优先向目标方向搜索\n适配正交四边形、六边形网格和等轴测地图，需地图结构为一维数组",
+            "maps": [
+                1,
+                2,
+                3,
+                4
+            ],
+            "mask": 3,
+            "name": "A*_2D_Arr1D",
+            "scriptPath": ""
+        },
+        {
+            "IsScript": false,
+            "explain": "A*\n适配导航图，需地图结构为邻接表",
+            "maps": [
+                5
+            ],
+            "mask": 4,
+            "name": "A*_2D_Graph",
+            "scriptPath": ""
+        },
+        {
+            "IsScript": false,
+            "explain": "A*搜索代价最小的面片路径+漏斗算法获得实际最短节点路径\n先通过A*搜索最短面片距离，再通过漏斗算法获取最短路径\n适配导航网格，需地图结构为邻接表",
+            "maps": [
+                6
+            ],
+            "mask": 5,
+            "name": "A*AndFunnel_2D_Navmesh",
+            "scriptPath": ""
+        },
+        {
+            "IsScript": false,
+            "explain": "JPS跳点搜索，A*后继节点生成部分的专项优化寻路算法\n适配正交四边形与等轴测地图，需网格等价，需地图结构为一维数组",
+            "maps": [
+                1,
+                2
+            ],
+            "mask": 6,
+            "name": "JPS_2D_Arr1D",
+            "scriptPath": ""
+        },
+        {
+            "IsScript": false,
+            "explain": "HPA*分层寻路\n把地图切成簇，簇内预计算入口代价、簇间跑高层A*，减少大图上的搜索量\n适配正交四边形、六边形网格与等轴测地图，需地图结构为一维数组",
+            "maps": [
+                1,
+                2,
+                3,
+                4
+            ],
+            "mask": 7,
+            "name": "HPA*_2D_Arr1D",
+            "scriptPath": ""
+        },
+        {
+            "IsScript": false,
+            "explain": "Lazy Theta*\n出堆时才做视线检测，允许父节点跨过相邻格直连，路径可走任意角度\n适配正交四边形、六边形网格与等轴测地图，需地图结构为一维数组",
+            "maps": [
+                1,
+                2,
+                3,
+                4
+            ],
+            "mask": 8,
+            "name": "LazyTheta*_2D_Arr1D",
+            "scriptPath": ""
+        },
+        {
+            "IsScript": false,
+            "explain": "D* Lite\n从终点往起点算并保留 g/rhs，地图改动后只更新受影响部分，适合动态地图\n适配正交四边形、六边形网格与等轴测地图，需地图结构为一维数组",
+            "maps": [
+                1,
+                2,
+                3,
+                4
+            ],
+            "mask": 9,
+            "name": "D*Lite_2D_Arr1D",
+            "scriptPath": ""
+        },
+        {
+            "IsScript": false,
+            "explain": "流场寻路\n从终点积分出全图代价场再给每格算流向，一次计算可供多个单位共用目标\n适配正交四边形、六边形网格与等轴测地图，需地图结构为一维数组",
+            "maps": [
+                1,
+                2,
+                3,
+                4
+            ],
+            "mask": 10,
+            "name": "FlowField_2D_Arr1D",
+            "scriptPath": ""
+        },
+        {
+            "IsScript": true,
+            "explain": "Lua A* for DemoScriptGrid; draws map, explored cells, path and stats",
+            "maps": [
+                7
+            ],
+            "mask": 11,
+            "name": "DemoScriptAStar",
+            "scriptPath": "projects/demo/script_algorithm.lua"
+        }
+    ]
+}

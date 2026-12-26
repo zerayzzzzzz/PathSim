@@ -1,0 +1,78 @@
+{
+    "cre": 1,
+    "creater": [
+        {
+            "createname": "内置",
+            "mask": 1
+        },
+        {
+            "createname": "自定义编辑",
+            "mask": 2
+        },
+        {
+            "createname": "导入",
+            "mask": 3
+        }
+    ],
+    "kin": 1,
+    "kinds": [
+        {
+            "kindname": "四边形网格地图",
+            "mask": 1
+        },
+        {
+            "kindname": "六边形网格地图",
+            "mask": 2
+        },
+        {
+            "kindname": "平滑地图",
+            "mask": 3
+        }
+    ],
+    "pen": 0,
+    "pens": [
+        {
+            "mask": 0,
+            "penname": "空"
+        },
+        {
+            "mask": 1,
+            "penname": "地块"
+        },
+        {
+            "mask": 2,
+            "penname": "障碍物"
+        },
+        {
+            "mask": 3,
+            "penname": "起点"
+        },
+        {
+            "mask": 4,
+            "penname": "终点"
+        },
+        {
+            "mask": 5,
+            "penname": "追捕者"
+        },
+        {
+            "mask": 6,
+            "penname": "躲避者"
+        }
+    ],
+    "str": 1,
+    "structs": [
+        {
+            "mask": 1,
+            "structname": "一维数组"
+        },
+        {
+            "mask": 2,
+            "structname": "二维数组"
+        },
+        {
+            "mask": 3,
+            "structname": "图"
+        }
+    ]
+}

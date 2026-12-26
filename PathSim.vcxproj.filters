@@ -1,0 +1,408 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="源文件">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="资源文件">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="源文件\sdl_Tools">
+      <UniqueIdentifier>{8754a23b-2b6a-4f5c-99d4-ea0eecfab9de}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\gl_Tools">
+      <UniqueIdentifier>{43b815df-3a3f-41af-aae9-0808693e925a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\gl_Tools\stb_image">
+      <UniqueIdentifier>{b21f066d-2655-42cb-a873-b5e638e79161}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\glad">
+      <UniqueIdentifier>{db77967b-3833-4290-b3e6-35755c785884}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\imgui">
+      <UniqueIdentifier>{2ee781b1-ea08-4435-86cd-df90c50d6ccf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\imgui\core">
+      <UniqueIdentifier>{5406280e-e7a3-4b08-8e1e-ebfa047be979}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\imgui\backends">
+      <UniqueIdentifier>{c10977cb-1805-4b0c-b719-ecb9384b6d93}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\nlohmann">
+      <UniqueIdentifier>{f0e46363-4205-49cc-bb4d-be38530d2be6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\imgui\textedit">
+      <UniqueIdentifier>{8b1d4cc2-4122-49f6-b988-0c4da2ffbccb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\imgui\filedialog">
+      <UniqueIdentifier>{92805837-188d-4d7b-a18a-e29a3f03d14e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\Lua">
+      <UniqueIdentifier>{060008f9-9307-42f9-8e50-f2eacc9e9d92}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\Lua\sol3.3">
+      <UniqueIdentifier>{8a28e04d-2a5f-420d-a7f3-5a1491b16e66}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="头文件">
+      <UniqueIdentifier>{03c92726-c0e9-419b-af4a-e1534fb633e7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\shaders">
+      <UniqueIdentifier>{f4cefb06-fee6-4c39-900a-4ef3c9087e0b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\clipper">
+      <UniqueIdentifier>{c2272a65-9925-4f9d-bd75-69a7f89a5c04}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\clipper\include">
+      <UniqueIdentifier>{998b9318-7bf3-4c6f-aad3-8456f7e5b47c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\clipper\src">
+      <UniqueIdentifier>{dc47fd5c-00e2-45a4-9f8c-421c07c28071}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="gl_Tools\stb_image\image.cpp">
+      <Filter>源文件\gl_Tools\stb_image</Filter>
+    </ClCompile>
+    <ClCompile Include="gl_Tools\glclass.cpp">
+      <Filter>源文件\gl_Tools</Filter>
+    </ClCompile>
+    <ClCompile Include="sdl_Tools\filecontroller.cpp">
+      <Filter>源文件\sdl_Tools</Filter>
+    </ClCompile>
+    <ClCompile Include="sdl_Tools\fpsgetter.cpp">
+      <Filter>源文件\sdl_Tools</Filter>
+    </ClCompile>
+    <ClCompile Include="sdl_Tools\logic_canvas.cpp">
+      <Filter>源文件\sdl_Tools</Filter>
+    </ClCompile>
+    <ClCompile Include="sdl_Tools\tool.cpp">
+      <Filter>源文件\sdl_Tools</Filter>
+    </ClCompile>
+    <ClCompile Include="glad\include\glad\glad.c">
+      <Filter>源文件\glad</Filter>
+    </ClCompile>
+    <ClCompile Include="ImGui\imgui.cpp">
+      <Filter>源文件\imgui\core</Filter>
+    </ClCompile>
+    <ClCompile Include="ImGui\imgui_draw.cpp">
+      <Filter>源文件\imgui\core</Filter>
+    </ClCompile>
+    <ClCompile Include="ImGui\imgui_stdlib.cpp">
+      <Filter>源文件\imgui\core</Filter>
+    </ClCompile>
+    <ClCompile Include="ImGui\imgui_tables.cpp">
+      <Filter>源文件\imgui\core</Filter>
+    </ClCompile>
+    <ClCompile Include="ImGui\imgui_widgets.cpp">
+      <Filter>源文件\imgui\core</Filter>
+    </ClCompile>
+    <ClCompile Include="ImGui\backends\imgui_impl_opengl3.cpp">
+      <Filter>源文件\imgui\backends</Filter>
+    </ClCompile>
+    <ClCompile Include="ImGui\backends\imgui_impl_sdl3.cpp">
+      <Filter>源文件\imgui\backends</Filter>
+    </ClCompile>
+    <ClCompile Include="ImGui\textedit\TextEditor.cpp">
+      <Filter>源文件\imgui\textedit</Filter>
+    </ClCompile>
+    <ClCompile Include="ImGui\filedialog\ImGuiFileDialog.cpp">
+      <Filter>源文件\imgui\filedialog</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lauxlib.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lbaselib.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lcode.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lcorolib.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lctype.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\ldblib.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\ldebug.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\ldo.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\ldump.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lfunc.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lgc.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\linit.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\liolib.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\llex.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lmathlib.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lmem.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\loadlib.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lobject.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lopcodes.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\loslib.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lparser.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lstate.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lstring.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lstrlib.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\ltable.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\ltablib.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\ltm.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lundump.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lutf8lib.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lvm.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lzio.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lapi.c">
+      <Filter>源文件\Lua</Filter>
+    </ClCompile>
+    <ClCompile Include="code_editor.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="LuaApp.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="structideas.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="Clipper2\src\clipper.engine.cpp">
+      <Filter>源文件\clipper\src</Filter>
+    </ClCompile>
+    <ClCompile Include="Clipper2\src\clipper.offset.cpp">
+      <Filter>源文件\clipper\src</Filter>
+    </ClCompile>
+    <ClCompile Include="Clipper2\src\clipper.rectclip.cpp">
+      <Filter>源文件\clipper\src</Filter>
+    </ClCompile>
+    <ClCompile Include="Clipper2\src\clipper.triangulation.cpp">
+      <Filter>源文件\clipper\src</Filter>
+    </ClCompile>
+    <ClCompile Include="LuaEmbed_Tutorial.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="gl_Tools\stb_image\stb_image.h">
+      <Filter>源文件\gl_Tools\stb_image</Filter>
+    </ClInclude>
+    <ClInclude Include="gl_Tools\glclass.h">
+      <Filter>源文件\gl_Tools</Filter>
+    </ClInclude>
+    <ClInclude Include="sdl_Tools\filecontroller.h">
+      <Filter>源文件\sdl_Tools</Filter>
+    </ClInclude>
+    <ClInclude Include="sdl_Tools\fpsgetter.h">
+      <Filter>源文件\sdl_Tools</Filter>
+    </ClInclude>
+    <ClInclude Include="sdl_Tools\logic_canvas.h">
+      <Filter>源文件\sdl_Tools</Filter>
+    </ClInclude>
+    <ClInclude Include="sdl_Tools\tool.h">
+      <Filter>源文件\sdl_Tools</Filter>
+    </ClInclude>
+    <ClInclude Include="glad\include\glad\glad.h">
+      <Filter>源文件\glad</Filter>
+    </ClInclude>
+    <ClInclude Include="glad\include\KHR\khrplatform.h">
+      <Filter>源文件\glad</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\imconfig.h">
+      <Filter>源文件\imgui\core</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\imgui.h">
+      <Filter>源文件\imgui\core</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\imgui_internal.h">
+      <Filter>源文件\imgui\core</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\imgui_stdlib.h">
+      <Filter>源文件\imgui\core</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\imstb_rectpack.h">
+      <Filter>源文件\imgui\core</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\imstb_textedit.h">
+      <Filter>源文件\imgui\core</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\imstb_truetype.h">
+      <Filter>源文件\imgui\core</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\backends\imgui_impl_opengl3.h">
+      <Filter>源文件\imgui\backends</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\backends\imgui_impl_sdl3.h">
+      <Filter>源文件\imgui\backends</Filter>
+    </ClInclude>
+    <ClInclude Include="nlohmann\json.hpp">
+      <Filter>源文件\nlohmann</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\textedit\TextEditor.h">
+      <Filter>源文件\imgui\textedit</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\filedialog\ImGuiFileDialog.h">
+      <Filter>源文件\imgui\filedialog</Filter>
+    </ClInclude>
+    <ClInclude Include="ImGui\filedialog\ImGuiFileDialogConfig.h">
+      <Filter>源文件\imgui\filedialog</Filter>
+    </ClInclude>
+    <ClInclude Include="sol\sol.hpp">
+      <Filter>源文件\Lua\sol3.3</Filter>
+    </ClInclude>
+    <ClInclude Include="sol\config.hpp">
+      <Filter>源文件\Lua\sol3.3</Filter>
+    </ClInclude>
+    <ClInclude Include="sol\forward.hpp">
+      <Filter>源文件\Lua\sol3.3</Filter>
+    </ClInclude>
+    <ClInclude Include="include.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="Map_Base.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="Arithmetic_Base.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="Shader_Tool.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="Pos_Base.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="Clipper2\include\clipper2\clipper.core.h">
+      <Filter>源文件\clipper\include</Filter>
+    </ClInclude>
+    <ClInclude Include="Clipper2\include\clipper2\clipper.engine.h">
+      <Filter>源文件\clipper\include</Filter>
+    </ClInclude>
+    <ClInclude Include="Clipper2\include\clipper2\clipper.export.h">
+      <Filter>源文件\clipper\include</Filter>
+    </ClInclude>
+    <ClInclude Include="Clipper2\include\clipper2\clipper.h">
+      <Filter>源文件\clipper\include</Filter>
+    </ClInclude>
+    <ClInclude Include="Clipper2\include\clipper2\clipper.minkowski.h">
+      <Filter>源文件\clipper\include</Filter>
+    </ClInclude>
+    <ClInclude Include="Clipper2\include\clipper2\clipper.offset.h">
+      <Filter>源文件\clipper\include</Filter>
+    </ClInclude>
+    <ClInclude Include="Clipper2\include\clipper2\clipper.rectclip.h">
+      <Filter>源文件\clipper\include</Filter>
+    </ClInclude>
+    <ClInclude Include="Clipper2\include\clipper2\clipper.triangulation.h">
+      <Filter>源文件\clipper\include</Filter>
+    </ClInclude>
+    <ClInclude Include="Clipper2\include\clipper2\clipper.version.h">
+      <Filter>源文件\clipper\include</Filter>
+    </ClInclude>
+    <ClInclude Include="LuaAPI.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="CameraController.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="CharRenderer.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="LuaAPIDoc.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="PathSimAboutGuide.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="PathSim.rc">
+      <Filter>资源文件</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="icon.ico">
+      <Filter>资源文件</Filter>
+    </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="triangle.vert">
+      <Filter>源文件\shaders</Filter>
+    </None>
+    <None Include="triangle.frag">
+      <Filter>源文件\shaders</Filter>
+    </None>
+    <None Include="point.vert">
+      <Filter>源文件\shaders</Filter>
+    </None>
+    <None Include="point.frag">
+      <Filter>源文件\shaders</Filter>
+    </None>
+    <None Include="line.vert">
+      <Filter>源文件\shaders</Filter>
+    </None>
+    <None Include="line.frag">
+      <Filter>源文件\shaders</Filter>
+    </None>
+    <None Include="line.geom">
+      <Filter>源文件\shaders</Filter>
+    </None>
+    <None Include="char.vert">
+      <Filter>源文件\shaders</Filter>
+    </None>
+    <None Include="char.frag">
+      <Filter>源文件\shaders</Filter>
+    </None>
+  </ItemGroup>
+</Project>

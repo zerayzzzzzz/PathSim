@@ -1,0 +1,10 @@
+﻿{
+    "Exepath":  "./",
+    "Projnames":  [
+                      {
+                          "dirname":  "demo"
+                      }
+                  ],
+    "Projpath":  "./projects/",
+    "msgpath":  "./config/"
+}

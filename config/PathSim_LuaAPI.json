@@ -1,0 +1,2327 @@
+{
+  "meta": {
+    "title": "PathSim Lua 注入函数说明",
+    "version": "1.0",
+    "source": "F:/vs 项目集/PathSim/LuaAPI.h",
+    "function_count": 125,
+    "conventions": {
+      "table_index": "Lua 数组下标从 1 开始。",
+      "optional": "参数名后的 ? 表示可省略；未标注 ? 的参数按实现要求为必填。",
+      "returns": "函数未显式 return 时返回 nil。",
+      "side_effect": "很多函数会直接修改工程、地图、算法或设置，并可能触发 canvas_changed 或保存工程。",
+      "types": "integer/number/string/boolean/table/function/any/string[] 为 Lua 层类型；table 的具体字段在各函数说明中列出。"
+    }
+  },
+  "groups": [
+    {
+      "id": "sim",
+      "title": "基础与通用",
+      "description": "版本、断言、日志、时间、随机数、表操作、回调、实体推进和状态查询。",
+      "functions": [
+        {
+          "name": "sim.version",
+          "group": "sim",
+          "description": "输出当前 Lua 与 sol 版本到脚本输出",
+          "params": [],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值；版本信息输出到脚本输出面板。"
+          },
+          "signature": "sim.version()"
+        },
+        {
+          "name": "sim.getFuncs",
+          "group": "sim",
+          "description": "返回当前注入函数清单的数组（下标从 1 开始），每项是“函数名 + 对齐空格 + 简短说明”的字符串。",
+          "params": [],
+          "returns": {
+            "type": "string[]",
+            "description": "返回 1 起始的字符串数组。"
+          },
+          "signature": "sim.getFuncs()"
+        },
+        {
+          "name": "sim.assertTrue",
+          "group": "sim",
+          "description": "条件为假时抛出 Lua 错误，可附带提示信息",
+          "params": [
+            {
+              "name": "cond",
+              "type": "boolean",
+              "optional": false,
+              "description": "条件；为 false 时立即抛出 Lua error"
+            },
+            {
+              "name": "msg",
+              "type": "string",
+              "optional": true,
+              "description": "可选错误信息；默认 \"条件为假\""
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值；条件为假时抛出 Lua error。"
+          },
+          "signature": "sim.assertTrue(cond, msg?)"
+        },
+        {
+          "name": "sim.assertEq",
+          "group": "sim",
+          "description": "把两个值转成字符串后比较，不相等时抛出 Lua error；不是递归深度比较。",
+          "params": [
+            {
+              "name": "a",
+              "type": "any",
+              "optional": false,
+              "description": "要比较的第一个值（只能可靠比较 string/number/boolean）"
+            },
+            {
+              "name": "b",
+              "type": "any",
+              "optional": false,
+              "description": "要比较的第二个值"
+            },
+            {
+              "name": "msg",
+              "type": "string",
+              "optional": true,
+              "description": "可选错误信息"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值；不相等时抛出 Lua error。"
+          },
+          "notes": "内部把 string/number/boolean 转成字符串后比较；不要用它比较两个表或判断深层结构。",
+          "signature": "sim.assertEq(a, b, msg?)"
+        },
+        {
+          "name": "sim.warn",
+          "group": "sim",
+          "description": "向运行日志写入一条提示",
+          "params": [
+            {
+              "name": "msg",
+              "type": "string",
+              "optional": false,
+              "description": "可选提示信息"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.warn(msg)"
+        },
+        {
+          "name": "sim.clearPrint",
+          "group": "sim",
+          "description": "清空脚本输出面板",
+          "params": [],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.clearPrint()"
+        },
+        {
+          "name": "sim.print",
+          "group": "sim",
+          "description": "向脚本输出打印任意个值，用制表符分隔",
+          "params": [
+            {
+              "name": "va",
+              "type": "any...",
+              "optional": false,
+              "description": "可变参数；具体顺序见函数说明"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.print(...)"
+        },
+        {
+          "name": "sim.wait",
+          "group": "sim",
+          "description": "阻塞等待指定毫秒数，可被停止打断",
+          "params": [
+            {
+              "name": "time",
+              "type": "number",
+              "optional": false,
+              "description": "毫秒数；具体见函数说明"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.wait(time)"
+        },
+        {
+          "name": "sim.time",
+          "group": "sim",
+          "description": "返回当前 Unix 时间戳（毫秒）",
+          "params": [],
+          "returns": {
+            "type": "integer",
+            "description": "返回整数。"
+          },
+          "signature": "sim.time()"
+        },
+        {
+          "name": "sim.time_str",
+          "group": "sim",
+          "description": "返回当前时间的可读字符串",
+          "params": [],
+          "returns": {
+            "type": "string",
+            "description": "返回字符串。"
+          },
+          "signature": "sim.time_str()"
+        },
+        {
+          "name": "sim.seed",
+          "group": "sim",
+          "description": "设置随机数种子",
+          "params": [
+            {
+              "name": "s",
+              "type": "integer",
+              "optional": false,
+              "description": "随机数种子（整数）"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.seed(s)"
+        },
+        {
+          "name": "sim.randf",
+          "group": "sim",
+          "description": "返回 [0,1) 区间随机小数",
+          "params": [],
+          "returns": {
+            "type": "number",
+            "description": "返回数值。"
+          },
+          "signature": "sim.randf()"
+        },
+        {
+          "name": "sim.randi",
+          "group": "sim",
+          "description": "返回 [min,max] 区间随机整数，min/max 颠倒会自动交换",
+          "params": [
+            {
+              "name": "min",
+              "type": "integer",
+              "optional": false,
+              "description": "区间下界（含）"
+            },
+            {
+              "name": "max",
+              "type": "integer",
+              "optional": false,
+              "description": "区间上界（含）"
+            }
+          ],
+          "returns": {
+            "type": "integer",
+            "description": "返回整数。"
+          },
+          "signature": "sim.randi(min, max)"
+        },
+        {
+          "name": "sim.copy",
+          "group": "sim",
+          "description": "深拷贝一个表（递归，最多 16 层）",
+          "params": [
+            {
+              "name": "t",
+              "type": "table",
+              "optional": false,
+              "description": "Lua 表（table）"
+            }
+          ],
+          "returns": {
+            "type": "any",
+            "description": "返回任意 Lua 值。"
+          },
+          "signature": "sim.copy(t)"
+        },
+        {
+          "name": "sim.each",
+          "group": "sim",
+          "description": "遍历表，对每个键值调用 fn(k, v)；回调抛错时写入运行日志并继续遍历。",
+          "params": [
+            {
+              "name": "t",
+              "type": "table",
+              "optional": false,
+              "description": "Lua 表（table）"
+            },
+            {
+              "name": "fn",
+              "type": "function",
+              "optional": false,
+              "description": "Lua 回调函数（function）"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "notes": "回调异常只记录日志，不会中断遍历；返回值忽略。",
+          "signature": "sim.each(t, fn)"
+        },
+        {
+          "name": "sim.merge",
+          "group": "sim",
+          "description": "深拷贝 a 后合并 b 的键值，返回新表",
+          "params": [
+            {
+              "name": "a",
+              "type": "any",
+              "optional": false,
+              "description": "颜色 alpha 分量，0~1"
+            },
+            {
+              "name": "b",
+              "type": "any",
+              "optional": false,
+              "description": "颜色 blue 分量，0~1"
+            }
+          ],
+          "returns": {
+            "type": "table",
+            "description": "返回 Lua 表；字段或结构见函数说明。"
+          },
+          "signature": "sim.merge(a, b)"
+        },
+        {
+          "name": "sim.len",
+          "group": "sim",
+          "description": "返回表中所有键值对的数量",
+          "params": [
+            {
+              "name": "t",
+              "type": "table",
+              "optional": false,
+              "description": "Lua 表（table）"
+            }
+          ],
+          "returns": {
+            "type": "integer",
+            "description": "返回整数。"
+          },
+          "signature": "sim.len(t)"
+        },
+        {
+          "name": "sim.keys",
+          "group": "sim",
+          "description": "返回表所有键组成的数组",
+          "params": [
+            {
+              "name": "t",
+              "type": "table",
+              "optional": false,
+              "description": "Lua 表（table）"
+            }
+          ],
+          "returns": {
+            "type": "table",
+            "description": "返回 Lua 表；字段或结构见函数说明。"
+          },
+          "signature": "sim.keys(t)"
+        },
+        {
+          "name": "sim.onUpdate",
+          "group": "sim",
+          "description": "设置每帧更新回调 fn(dt)",
+          "params": [
+            {
+              "name": "fn",
+              "type": "function",
+              "optional": false,
+              "description": "Lua 回调函数（function）"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.onUpdate(fn)"
+        },
+        {
+          "name": "sim.onArrive",
+          "group": "sim",
+          "description": "设置实体到达回调 fn(id)",
+          "params": [
+            {
+              "name": "fn",
+              "type": "function",
+              "optional": false,
+              "description": "Lua 回调函数（function）"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.onArrive(fn)"
+        },
+        {
+          "name": "sim.update",
+          "group": "sim",
+          "description": "手动推进一帧：按 dt 更新实体位置、触发到达回调，并返回到达终点/更新成功的实体数。",
+          "params": [
+            {
+              "name": "dt",
+              "type": "number",
+              "optional": false,
+              "description": "本帧时间步长（秒）"
+            }
+          ],
+          "returns": {
+            "type": "integer",
+            "description": "返回整数。"
+          },
+          "signature": "sim.update(dt)"
+        },
+        {
+          "name": "sim.spin",
+          "group": "sim",
+          "description": "按真实时间自动推进若干秒；每帧 dt 最大 0.1 秒，可被脚本停止标志打断。",
+          "params": [
+            {
+              "name": "seconds",
+              "type": "number",
+              "optional": false,
+              "description": "秒数"
+            },
+            {
+              "name": "fps",
+              "type": "number",
+              "optional": false,
+              "description": "目标帧率，默认 60"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "notes": "每帧 dt 上限 0.1 秒；脚本停止标志会提前结束循环。",
+          "signature": "sim.spin(seconds, fps)"
+        },
+        {
+          "name": "sim.state",
+          "group": "sim",
+          "description": "返回状态快照：findmod/found/time_ms/mem_mb/map/algo/entities。",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "返回 Lua 表；字段或结构见函数说明。"
+          },
+          "signature": "sim.state()"
+        }
+      ]
+    },
+    {
+      "id": "sim.alg",
+      "title": "算法与寻路",
+      "description": "算法列表、切换、异步/同步执行、路径读取、统计和脚本算法注册。",
+      "functions": [
+        {
+          "name": "sim.alg.play",
+          "group": "sim.alg",
+          "description": "继续 UI 异步寻路",
+          "params": [],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.alg.play()"
+        },
+        {
+          "name": "sim.alg.pause",
+          "group": "sim.alg",
+          "description": "暂停 UI 异步寻路",
+          "params": [],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.alg.pause()"
+        },
+        {
+          "name": "sim.alg.stepOnce",
+          "group": "sim.alg",
+          "description": "单步执行一次 UI 异步寻路",
+          "params": [],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.alg.stepOnce()"
+        },
+        {
+          "name": "sim.alg.reset",
+          "group": "sim.alg",
+          "description": "重置算法并清空运行统计",
+          "params": [],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.alg.reset()"
+        },
+        {
+          "name": "sim.alg.run",
+          "group": "sim.alg",
+          "description": "同步运行一次寻路，返回是否执行完成",
+          "params": [],
+          "returns": {
+            "type": "boolean",
+            "description": "是否成功执行并取到结果。"
+          },
+          "signature": "sim.alg.run()"
+        },
+        {
+          "name": "sim.alg.list",
+          "group": "sim.alg",
+          "description": "返回算法数组，每项含 mask/name/maps/usable；usable 表示当前地图类型是否可用。",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "算法记录数组。"
+          },
+          "signature": "sim.alg.list()"
+        },
+        {
+          "name": "sim.alg.current",
+          "group": "sim.alg",
+          "description": "返回当前算法的 mask，未选择返回 0",
+          "params": [],
+          "returns": {
+            "type": "integer",
+            "description": "返回整数。"
+          },
+          "signature": "sim.alg.current()"
+        },
+        {
+          "name": "sim.alg.currentName",
+          "group": "sim.alg",
+          "description": "返回当前算法的名称",
+          "params": [],
+          "returns": {
+            "type": "string",
+            "description": "返回字符串。"
+          },
+          "signature": "sim.alg.currentName()"
+        },
+        {
+          "name": "sim.alg.switch",
+          "group": "sim.alg",
+          "description": "按 mask 切换算法，返回是否成功",
+          "params": [
+            {
+              "name": "f",
+              "type": "integer",
+              "optional": false,
+              "description": "目标算法 mask；必须与当前地图类型匹配"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.alg.switch(f)"
+        },
+        {
+          "name": "sim.alg.path_builtin",
+          "group": "sim.alg",
+          "description": "返回最近一次内置算法的路径点数组；每个元素为 {x=,y=}，同时把路径缓存在 LastPath。",
+          "params": [
+            {
+              "name": "cameraflag",
+              "type": "string",
+              "optional": false,
+              "description": "相机名，例如 \"cam\"；用于把格子点转换到该相机坐标系"
+            }
+          ],
+          "returns": {
+            "type": "table",
+            "description": "路径点数组；无结果为空表。"
+          },
+          "examples": [
+            "local p = sim.alg.path_builtin(\"cam\")"
+          ],
+          "signature": "sim.alg.path_builtin(cameraflag)"
+        },
+        {
+          "name": "sim.alg.explored_builtin",
+          "group": "sim.alg",
+          "description": "返回当前算法已探索节点数组；元素可能是 {x=,y=}、{x=,y=,z=} 或整数。",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "返回 Lua 表；字段或结构见函数说明。"
+          },
+          "signature": "sim.alg.explored_builtin()"
+        },
+        {
+          "name": "sim.alg.stats_builtin",
+          "group": "sim.alg",
+          "description": "返回统计表：ok/found/success/nodes/time_ms/explored/alg。",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "内置算法统计。"
+          },
+          "signature": "sim.alg.stats_builtin()"
+        },
+        {
+          "name": "sim.alg.bench_builtin",
+          "group": "sim.alg",
+          "description": "依次切换并同步执行多个算法；每行结果含 mask/name/runs/best_ms/avg_ms/nodes/found。",
+          "params": [
+            {
+              "name": "masks",
+              "type": "table",
+              "optional": false,
+              "description": "要对比的算法 mask 数组，例如 {1,2,3}"
+            },
+            {
+              "name": "rounds",
+              "type": "integer",
+              "optional": true,
+              "description": "每个算法重复执行次数，默认 1"
+            }
+          ],
+          "returns": {
+            "type": "table",
+            "description": "每个算法一行的统计数组。"
+          },
+          "notes": "每次比较会改变当前算法选择；运行前请记录当前算法 mask（sim.alg.current）。",
+          "examples": [
+            "local rows = sim.alg.bench_builtin({1,2,3}, 5)"
+          ],
+          "signature": "sim.alg.bench_builtin(masks, rounds?)"
+        },
+        {
+          "name": "sim.alg.stats_script",
+          "group": "sim.alg",
+          "description": "接收统计数组并写入运行统计；每项含 name/ovalue/sameline/savedigit，也接受 1..4 下标数组。",
+          "params": [
+            {
+              "name": "t",
+              "type": "table",
+              "optional": false,
+              "description": "Lua 表（table）"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "notes": "只在脚本算法中调用；统计项不是数组时会被忽略或走 1..4 下标解析。",
+          "signature": "sim.alg.stats_script(t)"
+        },
+        {
+          "name": "sim.alg.path_script",
+          "group": "sim.alg",
+          "description": "接收路径点数组并写入 LastPath；每点含 x/y/z，也接受 1..3 下标数组。",
+          "params": [
+            {
+              "name": "t",
+              "type": "table",
+              "optional": false,
+              "description": "Lua 表（table）"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "notes": "路径点坐标采用当前相机坐标系；unit.follow 会按 cameraflag 再转换。",
+          "signature": "sim.alg.path_script(t)"
+        },
+        {
+          "name": "sim.alg.explored_script",
+          "group": "sim.alg",
+          "description": "接收探索节点数组并写入 LastExplored；每点含 x/y/z，也接受 1..3 下标数组。",
+          "params": [
+            {
+              "name": "t",
+              "type": "table",
+              "optional": false,
+              "description": "Lua 表（table）"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.alg.explored_script(t)"
+        },
+        {
+          "name": "sim.alg.writeIntoList",
+          "group": "sim.alg",
+          "description": "把脚本算法注册进工程算法列表（name/explain/maps_vector/scriptPath）",
+          "params": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": "算法名"
+            },
+            {
+              "name": "explain",
+              "type": "string",
+              "optional": false,
+              "description": "算法说明"
+            },
+            {
+              "name": "kindflag",
+              "type": "integer[]",
+              "optional": false,
+              "description": "适配的地图类型 mask 数组"
+            },
+            {
+              "name": "scriptPath",
+              "type": "string",
+              "optional": false,
+              "description": "算法脚本路径"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "notes": "会写入工程配置并保存；缺少 name/kindflag/scriptPath 时直接返回，不注册。",
+          "signature": "sim.alg.writeIntoList(name, explain, kindflag, scriptPath)"
+        },
+        {
+          "name": "sim.alg.delAlgbyList",
+          "group": "sim.alg",
+          "description": "按名称从工程算法列表删除脚本算法",
+          "params": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": "名称字符串；具体用途见函数说明"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.alg.delAlgbyList(name)"
+        }
+      ]
+    },
+    {
+      "id": "sim.map",
+      "title": "地图",
+      "description": "地图创建、切换、尺寸、格子读写、障碍、代价、起终点、保存和脚本地图注册。",
+      "functions": [
+        {
+          "name": "sim.map.createAMap",
+          "group": "sim.map",
+          "description": "按地图类型 mask 创建地图；成功加入当前工程，返回 true。",
+          "params": [
+            {
+              "name": "mask",
+              "type": "integer",
+              "optional": false,
+              "description": "地图类型 mask：1 方形、2 等轴测、3 平顶六边形、4 尖顶六边形、5 导航图、6 导航网格"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": true,
+              "description": "地图名；省略或空字符串时自动生成 scN"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "创建是否成功。"
+          },
+          "signature": "sim.map.createAMap(mask, name?)"
+        },
+        {
+          "name": "sim.map.deleteAMap",
+          "group": "sim.map",
+          "description": "按名称删除地图",
+          "params": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": "要删除的地图名"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.map.deleteAMap(name)"
+        },
+        {
+          "name": "sim.map.switch",
+          "group": "sim.map",
+          "description": "按名称切换当前显示的地图",
+          "params": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": "要切换到的地图名"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.map.switch(name)"
+        },
+        {
+          "name": "sim.map.list",
+          "group": "sim.map",
+          "description": "返回所有地图类型列表（mask/name）",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "返回 Lua 表；字段或结构见函数说明。"
+          },
+          "signature": "sim.map.list()"
+        },
+        {
+          "name": "sim.map.current",
+          "group": "sim.map",
+          "description": "返回当前地图类型 mask，没有返回 0",
+          "params": [],
+          "returns": {
+            "type": "integer",
+            "description": "返回整数。"
+          },
+          "signature": "sim.map.current()"
+        },
+        {
+          "name": "sim.map.currentName",
+          "group": "sim.map",
+          "description": "返回当前地图类型名称",
+          "params": [],
+          "returns": {
+            "type": "string",
+            "description": "返回字符串。"
+          },
+          "signature": "sim.map.currentName()"
+        },
+        {
+          "name": "sim.map.clist",
+          "group": "sim.map",
+          "description": "返回当前工程所有地图名称数组",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "返回 Lua 表；字段或结构见函数说明。"
+          },
+          "signature": "sim.map.clist()"
+        },
+        {
+          "name": "sim.map.name",
+          "group": "sim.map",
+          "description": "返回当前地图名称",
+          "params": [],
+          "returns": {
+            "type": "string",
+            "description": "返回字符串。"
+          },
+          "signature": "sim.map.name()"
+        },
+        {
+          "name": "sim.map.setName",
+          "group": "sim.map",
+          "description": "重命名当前地图",
+          "params": [
+            {
+              "name": "n",
+              "type": "string",
+              "optional": false,
+              "description": "名称或字符串参数"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.map.setName(n)"
+        },
+        {
+          "name": "sim.map.kind",
+          "group": "sim.map",
+          "description": "返回当前地图类型标识",
+          "params": [],
+          "returns": {
+            "type": "integer",
+            "description": "返回整数。"
+          },
+          "signature": "sim.map.kind()"
+        },
+        {
+          "name": "sim.map.exists",
+          "group": "sim.map",
+          "description": "判断当前是否有地图",
+          "params": [],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.map.exists()"
+        },
+        {
+          "name": "sim.map.size",
+          "group": "sim.map",
+          "description": "返回数组地图尺寸 {w=,h=}，非数组地图为 0",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "返回 Lua 表；字段或结构见函数说明。"
+          },
+          "signature": "sim.map.size()"
+        },
+        {
+          "name": "sim.map.w",
+          "group": "sim.map",
+          "description": "返回数组地图宽度，非数组地图为 0",
+          "params": [],
+          "returns": {
+            "type": "integer",
+            "description": "返回整数。"
+          },
+          "signature": "sim.map.w()"
+        },
+        {
+          "name": "sim.map.h",
+          "group": "sim.map",
+          "description": "返回数组地图高度，非数组地图为 0",
+          "params": [],
+          "returns": {
+            "type": "integer",
+            "description": "返回整数。"
+          },
+          "signature": "sim.map.h()"
+        },
+        {
+          "name": "sim.map.setSize",
+          "group": "sim.map",
+          "description": "重建数组型地图的尺寸并清空内容；非法尺寸或非数组地图会抛出 Lua error。",
+          "params": [
+            {
+              "name": "w",
+              "type": "integer",
+              "optional": false,
+              "description": "宽度，合法范围 1..512"
+            },
+            {
+              "name": "h",
+              "type": "integer",
+              "optional": false,
+              "description": "高度，合法范围 1..512"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "成功返回 true；非数组地图或非法尺寸抛 Lua error。"
+          },
+          "notes": "会清空地图内容；非数组地图或不合法尺寸会抛 Lua error。",
+          "signature": "sim.map.setSize(w, h)"
+        },
+        {
+          "name": "sim.map.inMap",
+          "group": "sim.map",
+          "description": "判断坐标是否在地图范围内",
+          "params": [
+            {
+              "name": "x",
+              "type": "integer",
+              "optional": false,
+              "description": "坐标；具体是格子坐标还是世界坐标见函数说明"
+            },
+            {
+              "name": "y",
+              "type": "integer",
+              "optional": false,
+              "description": "坐标；具体是格子坐标还是世界坐标见函数说明"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.map.inMap(x, y)"
+        },
+        {
+          "name": "sim.map.setObstacle",
+          "group": "sim.map",
+          "description": "设置/清除指定格子的障碍",
+          "params": [
+            {
+              "name": "x",
+              "type": "integer",
+              "optional": false,
+              "description": "格子 X 坐标"
+            },
+            {
+              "name": "y",
+              "type": "integer",
+              "optional": false,
+              "description": "格子 Y 坐标"
+            },
+            {
+              "name": "on",
+              "type": "boolean",
+              "optional": false,
+              "description": "true 设为障碍，false 清除障碍"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "notes": "起点/终点所在格不能设为障碍；越界或命中起终点返回 false。",
+          "signature": "sim.map.setObstacle(x, y, on)"
+        },
+        {
+          "name": "sim.map.isObstacle",
+          "group": "sim.map",
+          "description": "判断指定格子是否为障碍",
+          "params": [
+            {
+              "name": "x",
+              "type": "integer",
+              "optional": false,
+              "description": "坐标；具体是格子坐标还是世界坐标见函数说明"
+            },
+            {
+              "name": "y",
+              "type": "integer",
+              "optional": false,
+              "description": "坐标；具体是格子坐标还是世界坐标见函数说明"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.map.isObstacle(x, y)"
+        },
+        {
+          "name": "sim.map.clearObstacles",
+          "group": "sim.map",
+          "description": "清除全部障碍，可同时统一通行代价，返回清除数量",
+          "params": [
+            {
+              "name": "cost",
+              "type": "integer",
+              "optional": true,
+              "description": "可选；给出时把所有格子代价统一改为该值，且必须 >= 1"
+            }
+          ],
+          "returns": {
+            "type": "integer",
+            "description": "清除的障碍格数量；cost<1 或非数组地图返回 0。"
+          },
+          "signature": "sim.map.clearObstacles(cost?)"
+        },
+        {
+          "name": "sim.map.setCost",
+          "group": "sim.map",
+          "description": "设置单格通行代价",
+          "params": [
+            {
+              "name": "x",
+              "type": "integer",
+              "optional": false,
+              "description": "格子 X 坐标"
+            },
+            {
+              "name": "y",
+              "type": "integer",
+              "optional": false,
+              "description": "格子 Y 坐标"
+            },
+            {
+              "name": "v",
+              "type": "number",
+              "optional": false,
+              "description": "新的通行代价，必须 >= 1"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.map.setCost(x, y, v)"
+        },
+        {
+          "name": "sim.map.cost",
+          "group": "sim.map",
+          "description": "读取单格通行代价，越界返回 -1",
+          "params": [
+            {
+              "name": "x",
+              "type": "integer",
+              "optional": false,
+              "description": "坐标；具体是格子坐标还是世界坐标见函数说明"
+            },
+            {
+              "name": "y",
+              "type": "integer",
+              "optional": false,
+              "description": "坐标；具体是格子坐标还是世界坐标见函数说明"
+            }
+          ],
+          "returns": {
+            "type": "number",
+            "description": "返回数值。"
+          },
+          "signature": "sim.map.cost(x, y)"
+        },
+        {
+          "name": "sim.map.isWalk",
+          "group": "sim.map",
+          "description": "判断单格是否可通行，越界返回 false",
+          "params": [
+            {
+              "name": "x",
+              "type": "integer",
+              "optional": false,
+              "description": "坐标；具体是格子坐标还是世界坐标见函数说明"
+            },
+            {
+              "name": "y",
+              "type": "integer",
+              "optional": false,
+              "description": "坐标；具体是格子坐标还是世界坐标见函数说明"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.map.isWalk(x, y)"
+        },
+        {
+          "name": "sim.map.setStart",
+          "group": "sim.map",
+          "description": "设置起点（清旧起点，并取消该格障碍）",
+          "params": [
+            {
+              "name": "x",
+              "type": "integer",
+              "optional": false,
+              "description": "坐标；具体是格子坐标还是世界坐标见函数说明"
+            },
+            {
+              "name": "y",
+              "type": "integer",
+              "optional": false,
+              "description": "坐标；具体是格子坐标还是世界坐标见函数说明"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "notes": "会清掉旧起点，并强制取消新起点的障碍标记。",
+          "signature": "sim.map.setStart(x, y)"
+        },
+        {
+          "name": "sim.map.setGoal",
+          "group": "sim.map",
+          "description": "设置终点（清旧终点，并取消该格障碍）",
+          "params": [
+            {
+              "name": "x",
+              "type": "integer",
+              "optional": false,
+              "description": "坐标；具体是格子坐标还是世界坐标见函数说明"
+            },
+            {
+              "name": "y",
+              "type": "integer",
+              "optional": false,
+              "description": "坐标；具体是格子坐标还是世界坐标见函数说明"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "notes": "会清掉旧终点，并强制取消新终点的障碍标记。",
+          "signature": "sim.map.setGoal(x, y)"
+        },
+        {
+          "name": "sim.map.start",
+          "group": "sim.map",
+          "description": "读取起点坐标 {x=,y=}",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "返回 Lua 表；字段或结构见函数说明。"
+          },
+          "signature": "sim.map.start()"
+        },
+        {
+          "name": "sim.map.goal",
+          "group": "sim.map",
+          "description": "读取终点坐标 {x=,y=}",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "返回 Lua 表；字段或结构见函数说明。"
+          },
+          "signature": "sim.map.goal()"
+        },
+        {
+          "name": "sim.map.gridToWorld",
+          "group": "sim.map",
+          "description": "把格子坐标转换为当前地图的显示世界坐标；失败返回 {x=-1,y=-1}。",
+          "params": [
+            {
+              "name": "x",
+              "type": "integer",
+              "optional": false,
+              "description": "格子 X 坐标"
+            },
+            {
+              "name": "y",
+              "type": "integer",
+              "optional": false,
+              "description": "格子 Y 坐标"
+            }
+          ],
+          "returns": {
+            "type": "table",
+            "description": "{x=,y=}；失败为 {-1,-1}。"
+          },
+          "notes": "返回的是表 {x=,y=}，不是两个 Lua 多返回值。",
+          "signature": "sim.map.gridToWorld(x, y)"
+        },
+        {
+          "name": "sim.map.info",
+          "group": "sim.map",
+          "description": "返回数组地图概览；字段 exists/name/kind/w/h/obstacles/avgCost/start/goal。",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "地图概览字段。"
+          },
+          "notes": "只支持数组型地图；非数组地图返回 {exists=false}。",
+          "signature": "sim.map.info()"
+        },
+        {
+          "name": "sim.map.presetRandom",
+          "group": "sim.map",
+          "description": "重建随机数组地图：按障碍率放置障碍、按代价轮数填代价，并把起点设 (0,0)、终点设 (w-1,h-1)。",
+          "params": [
+            {
+              "name": "w",
+              "type": "integer",
+              "optional": false,
+              "description": "生成的宽度，1..512"
+            },
+            {
+              "name": "h",
+              "type": "integer",
+              "optional": false,
+              "description": "生成的高度，1..512"
+            },
+            {
+              "name": "rate",
+              "type": "number",
+              "optional": true,
+              "description": "障碍比例 0..1，默认 0.3"
+            },
+            {
+              "name": "min",
+              "type": "number",
+              "optional": true,
+              "description": "最低代价，默认 1"
+            },
+            {
+              "name": "round",
+              "type": "integer",
+              "optional": true,
+              "description": "代价轮数，默认 4"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "是否成功。"
+          },
+          "notes": "默认 rate=0.3、min=1、round=4；起点为 (0,0)，终点为 (w-1,h-1)。",
+          "signature": "sim.map.presetRandom(w, h, rate?, min?, round?)"
+        },
+        {
+          "name": "sim.map.save",
+          "group": "sim.map",
+          "description": "保存当前地图为 path+地图名+.sav",
+          "params": [
+            {
+              "name": "path",
+              "type": "string",
+              "optional": false,
+              "description": "文件路径；相对路径的基准取决于实现"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.map.save(path)"
+        },
+        {
+          "name": "sim.map.writeIntoList",
+          "group": "sim.map",
+          "description": "把脚本地图注册进工程地图类型列表（name/explain/scriptPath）",
+          "params": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": "脚本地图名"
+            },
+            {
+              "name": "explain",
+              "type": "string",
+              "optional": false,
+              "description": "脚本地图说明"
+            },
+            {
+              "name": "scriptPath",
+              "type": "string",
+              "optional": false,
+              "description": "脚本地图脚本路径"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.map.writeIntoList(name, explain, scriptPath)"
+        },
+        {
+          "name": "sim.map.delMapbyList",
+          "group": "sim.map",
+          "description": "按名称从工程地图类型列表删除脚本地图",
+          "params": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": "名称字符串；具体用途见函数说明"
+            }
+          ],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.map.delMapbyList(name)"
+        }
+      ]
+    },
+    {
+      "id": "sim.render",
+      "title": "渲染、相机、着色器与颜色",
+      "description": "Lua 注入绘制配置、着色器、相机、背景开关、地图重绘和配色读写。",
+      "functions": [
+        {
+          "name": "sim.render.setShaderFlag",
+          "group": "sim.render",
+          "description": "提交一个脚本着色器；顶点/片段源码或文件路径由 ispath 决定，几何着色器可留空。",
+          "params": [
+            {
+              "name": "n",
+              "type": "string",
+              "optional": false,
+              "description": "着色器名；后续 setDrawcfgBycustom 的 shaderflag 引用它"
+            },
+            {
+              "name": "v",
+              "type": "string",
+              "optional": false,
+              "description": "顶点着色器源码；ispath=true 时改为文件路径"
+            },
+            {
+              "name": "f",
+              "type": "string",
+              "optional": false,
+              "description": "片段着色器源码；ispath=true 时改为文件路径"
+            },
+            {
+              "name": "g",
+              "type": "string",
+              "optional": false,
+              "description": "几何着色器源码/路径；可为空字符串"
+            },
+            {
+              "name": "ispath",
+              "type": "boolean",
+              "optional": false,
+              "description": "true 时把 v/f/g 当文件路径，false 时当源码字符串"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "提交是否成功。"
+          },
+          "notes": "参数在实现中都是必需的；geom 可传空字符串。",
+          "examples": [
+            "sim.render.setShaderFlag(\"my_tri\", vertSource, fragSource, \"\", false)"
+          ],
+          "signature": "sim.render.setShaderFlag(n, v, f, g, ispath)"
+        },
+        {
+          "name": "sim.render.setABEFlag",
+          "group": "sim.render",
+          "description": "切换当前绘制批次（ABE）名称",
+          "params": [
+            {
+              "name": "f",
+              "type": "string",
+              "optional": false,
+              "description": "字符串参数；具体见函数说明"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.render.setABEFlag(f)"
+        },
+        {
+          "name": "sim.render.setDrawcfg",
+          "group": "sim.render",
+          "description": "注册一个 Lua 绘制配置；posf 决定数据类型，shaderf 决定绘制图形类型。",
+          "params": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": "配置名；后续 pushVerts 的 name 引用它"
+            },
+            {
+              "name": "posf",
+              "type": "integer",
+              "optional": false,
+              "description": "点类型：1=Pos，2=Point，5=Char（文字）"
+            },
+            {
+              "name": "shaderf",
+              "type": "integer",
+              "optional": false,
+              "description": "图形类型：1=Triangle，2=Point，3=Line，4=Text"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "配置是否成功注册。"
+          },
+          "notes": "文字配置必须使用 posf=5（Char）；posf=1/2 只用于普通顶点/点数据。posf=1/2 配 Text 不会产生 Vert_Text。",
+          "examples": [
+            "sim.render.setABEFlag(\"lua_abe\")",
+            "sim.render.setDrawcfg(\"my_tri\", 1, 1)"
+          ],
+          "signature": "sim.render.setDrawcfg(name, posf, shaderf)"
+        },
+        {
+          "name": "sim.render.setDrawcfgBycustom",
+          "group": "sim.render",
+          "description": "按表注册自定义着色器绘制配置；postype 只支持 3/4，shaderkind 支持 1/2/3，文字自定义绘制暂不支持。",
+          "params": [
+            {
+              "name": "obj",
+              "type": "any",
+              "optional": false,
+              "description": "配置表；字段 cfgflag/shaderflag/postype/shaderkind/vertexSize/possize/typesize/vs"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "自定义配置是否成功注册。"
+          },
+          "notes": "vs 数组每项为 {location,size,type,normal,stride,offset}；type 只能是 \"int\" 或 \"float\"。postype 只接受 3/4，shaderkind 只接受 1/2/3；自定义文字(shaderkind=4)会失败。",
+          "signature": "sim.render.setDrawcfgBycustom(obj)"
+        },
+        {
+          "name": "sim.render.setDrawcfg_uniform",
+          "group": "sim.render",
+          "description": "为已注册的自定义绘制配置写入一个 uniform 值。",
+          "params": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": "已注册的自定义绘制配置名"
+            },
+            {
+              "name": "uname",
+              "type": "string",
+              "optional": false,
+              "description": "uniform 名称"
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "optional": false,
+              "description": "bool/int/float/ivec2/vec2/ivec3/vec3/ivec4/vec4/mat3/mat4"
+            },
+            {
+              "name": "value",
+              "type": "any",
+              "optional": false,
+              "description": "uniform 值表，按 1..N 下标提供分量"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "uniform 是否写入成功。"
+          },
+          "notes": "value 表按 1..N 取分量；type 支持 bool、int、float、ivec2/vec2、ivec3/vec3、ivec4/vec4、mat3、mat4。",
+          "signature": "sim.render.setDrawcfg_uniform(name, uname, type, value)"
+        },
+        {
+          "name": "sim.render.createCamera",
+          "group": "sim.render",
+          "description": "创建 Lua 相机；成功返回相机名，失败返回字符串 \"nil\"。",
+          "params": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": "相机名；不能和已有相机重名"
+            },
+            {
+              "name": "camflag",
+              "type": "integer",
+              "optional": false,
+              "description": "相机类型：1=3D FPS，2=2D XZ"
+            }
+          ],
+          "returns": {
+            "type": "string",
+            "description": "成功返回相机名，失败返回字符串 \"nil\"。"
+          },
+          "notes": "名字重复、缺少类型或类型标识非法时返回字符串 \"nil\"；1=3D FPS，2=2D XZ。",
+          "signature": "sim.render.createCamera(name, camflag)"
+        },
+        {
+          "name": "sim.render.switchCamera",
+          "group": "sim.render",
+          "description": "更换使用相机（更换后除目标相机外的其它相机皆设为停用状态）",
+          "params": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": "名称字符串；具体用途见函数说明"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.render.switchCamera(name)"
+        },
+        {
+          "name": "sim.render.getShaderFlag",
+          "group": "sim.render",
+          "description": "返回已提交的脚本着色器名称数组",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "返回 Lua 表；字段或结构见函数说明。"
+          },
+          "signature": "sim.render.getShaderFlag()"
+        },
+        {
+          "name": "sim.render.getABEFlag",
+          "group": "sim.render",
+          "description": "返回当前 ABE 名称",
+          "params": [],
+          "returns": {
+            "type": "string",
+            "description": "返回字符串。"
+          },
+          "signature": "sim.render.getABEFlag()"
+        },
+        {
+          "name": "sim.render.getDrawcfg",
+          "group": "sim.render",
+          "description": "返回所有内置 Lua 渲染配置数组",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "返回 Lua 表；字段或结构见函数说明。"
+          },
+          "signature": "sim.render.getDrawcfg()"
+        },
+        {
+          "name": "sim.render.getCameracfg",
+          "group": "sim.render",
+          "description": "返回所有 Lua 创建的相机信息",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "返回 Lua 表；字段或结构见函数说明。"
+          },
+          "signature": "sim.render.getCameracfg()"
+        },
+        {
+          "name": "sim.render.nowCamera",
+          "group": "sim.render",
+          "description": "返回当前正在使用的相机名称",
+          "params": [],
+          "returns": {
+            "type": "string",
+            "description": "返回字符串。"
+          },
+          "signature": "sim.render.nowCamera()"
+        },
+        {
+          "name": "sim.render.getModdle",
+          "group": "sim.render",
+          "description": "返回地图视图中心与缩放 {x,y,zoom}",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "{x,y,zoom}，其中 zoom 是当前地图的格子基准缩放。"
+          },
+          "signature": "sim.render.getModdle()"
+        },
+        {
+          "name": "sim.render.getSide",
+          "group": "sim.render",
+          "description": "返回地图可视区域裁剪边界 {minX,minZ,maxX,maxZ}",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "1..4 为 minX/minY/maxX/maxY。"
+          },
+          "signature": "sim.render.getSide()"
+        },
+        {
+          "name": "sim.render.getView",
+          "group": "sim.render",
+          "description": "返回当前相机 view 矩阵（16 个 float，列主序）",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "1..16 的 view 矩阵元素，列主序。"
+          },
+          "signature": "sim.render.getView()"
+        },
+        {
+          "name": "sim.render.getProj",
+          "group": "sim.render",
+          "description": "返回当前相机 projection 矩阵（16 个 float，列主序）",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "1..16 的 projection 矩阵元素，列主序。"
+          },
+          "signature": "sim.render.getProj()"
+        },
+        {
+          "name": "sim.render.pushVerts",
+          "group": "sim.render",
+          "description": "向指定配置提交顶点/文本数据；posf 选择数据格式，颜色可传按键表或按位置表。",
+          "params": [
+            {
+              "name": "poss",
+              "type": "table",
+              "optional": false,
+              "description": "顶点/文本数据表；格式由 posf 决定，详见函数备注"
+            },
+            {
+              "name": "col",
+              "type": "table",
+              "optional": false,
+              "description": "颜色表；{r=,g=,b=,a=} 或 {r,g,b,a}，分量 0..1"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": "setDrawcfg 注册的配置名"
+            },
+            {
+              "name": "posf",
+              "type": "integer",
+              "optional": false,
+              "description": "点类型：1=Pos，2=Point，3=OnlyInt，4=OnlyFloat，5=Char（文字）"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "数据是否提交成功。"
+          },
+          "notes": "posf=1：poss 为 {x,y,z} 或 {x=,y=,z=} 数组；posf=2：poss 为成对点，每两个端点生成一个点数据；posf=3/4：poss 为平铺整数/浮点数；posf=5：poss 顶层表必须含 text=string、round={x,y,w,h}，scale 可选（<=0 按 1）。颜色省略时可能为全 0（透明）。",
+          "examples": [
+            "sim.render.pushVerts({{0,0,0},{1,0,0},{0,1,0}}, {r=1,g=0,b=0,a=1}, \"my_tri\", 1)",
+            "-- 文字示例",
+            "sim.render.setDrawcfg(\"my_text\", 5, 4)",
+            "sim.render.pushVerts({text=\"Hello\", round={x=0,y=0,w=0.5,h=0.2}, scale=1.0}, {r=1,g=1,b=1,a=1}, \"my_text\", 5)"
+          ],
+          "signature": "sim.render.pushVerts(poss, col, name, posf)"
+        },
+        {
+          "name": "sim.render.delShader",
+          "group": "sim.render",
+          "description": "按名称删除脚本着色器",
+          "params": [
+            {
+              "name": "n",
+              "type": "string",
+              "optional": false,
+              "description": "名称或字符串参数"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "当前实现固定返回 true；名字不存在也不会报错。"
+          },
+          "signature": "sim.render.delShader(n)"
+        },
+        {
+          "name": "sim.render.delABE",
+          "group": "sim.render",
+          "description": "删除当前 Lua ABE",
+          "params": [],
+          "returns": {
+            "type": "boolean",
+            "description": "返回 true。"
+          },
+          "signature": "sim.render.delABE()"
+        },
+        {
+          "name": "sim.render.delCamera",
+          "group": "sim.render",
+          "description": "按名称删除 Lua 相机",
+          "params": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": "名称字符串；具体用途见函数说明"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "当前实现固定返回 true；名字不存在也不会报错。"
+          },
+          "signature": "sim.render.delCamera(name)"
+        },
+        {
+          "name": "sim.render.showGrid",
+          "group": "sim.render",
+          "description": "开关背景网格并刷新",
+          "params": [
+            {
+              "name": "on",
+              "type": "boolean",
+              "optional": false,
+              "description": "布尔开关；true 表示开启"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.render.showGrid(on)"
+        },
+        {
+          "name": "sim.render.isShowGrid",
+          "group": "sim.render",
+          "description": "查询背景网格开关状态",
+          "params": [],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.render.isShowGrid()"
+        },
+        {
+          "name": "sim.render.showObstacleValue",
+          "group": "sim.render",
+          "description": "开关障碍代价显示并刷新",
+          "params": [
+            {
+              "name": "on",
+              "type": "boolean",
+              "optional": false,
+              "description": "布尔开关；true 表示开启"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.render.showObstacleValue(on)"
+        },
+        {
+          "name": "sim.render.isShowObstacleValue",
+          "group": "sim.render",
+          "description": "查询障碍代价显示开关",
+          "params": [],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.render.isShowObstacleValue()"
+        },
+        {
+          "name": "sim.render.getColorsList",
+          "group": "sim.render",
+          "description": "返回全部可调颜色项数组，每项含 name/flag；flag 由数组顺序生成。",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "{name,flag} 数组。"
+          },
+          "notes": "flag 是数组顺序编号，不是 ImGuiCol 枚举。当前源码中 setColor/color 按 item.idx 匹配 flag，主题颜色部分可能与 getColorsList 的编号不一致，使用前建议先用一个颜色项验证。",
+          "signature": "sim.render.getColorsList()"
+        },
+        {
+          "name": "sim.render.setColor",
+          "group": "sim.render",
+          "description": "按颜色项编号设置 RGBA；alpha 省略时为 1。",
+          "params": [
+            {
+              "name": "flag",
+              "type": "integer",
+              "optional": false,
+              "description": "颜色项编号，来自 getColorsList"
+            },
+            {
+              "name": "r",
+              "type": "number",
+              "optional": false,
+              "description": "red 分量，0~1"
+            },
+            {
+              "name": "g",
+              "type": "number",
+              "optional": false,
+              "description": "green 分量，0~1"
+            },
+            {
+              "name": "b",
+              "type": "number",
+              "optional": false,
+              "description": "blue 分量，0~1"
+            },
+            {
+              "name": "a",
+              "type": "number",
+              "optional": true,
+              "description": "alpha 分量，0~1；省略为 1"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "找到并设置成功返回 true，否则 false。"
+          },
+          "notes": "flag 来自 getColorsList；当前实现按 item.idx 匹配，主题颜色部分可能与顺序 flag 不一致。",
+          "signature": "sim.render.setColor(flag, r, g, b, a?)"
+        },
+        {
+          "name": "sim.render.color",
+          "group": "sim.render",
+          "description": "按颜色项编号读取 {r=,g=,b=,a=}；找不到返回空表。",
+          "params": [
+            {
+              "name": "flag",
+              "type": "integer",
+              "optional": false,
+              "description": "颜色项 flag（调用 getColorsList 取得）"
+            }
+          ],
+          "returns": {
+            "type": "table",
+            "description": "{r,g,b,a}；未找到为空表。"
+          },
+          "notes": "找不到时返回空表；当前实现按 item.idx 匹配，主题颜色部分可能与顺序 flag 不一致。",
+          "signature": "sim.render.color(flag)"
+        },
+        {
+          "name": "sim.render.redraw",
+          "group": "sim.render",
+          "description": "手动触发地图重绘",
+          "params": [],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.render.redraw()"
+        }
+      ]
+    },
+    {
+      "id": "sim.unit",
+      "title": "实体/单位",
+      "description": "实体创建、移动、位置/速度查询、到达状态和路径跟随。",
+      "functions": [
+        {
+          "name": "sim.unit.create",
+          "group": "sim.unit",
+          "description": "创建一个实体并返回 id；opt 支持 x/y、pos={x=,y=}、speed，缺省位置为原点。",
+          "params": [
+            {
+              "name": "opt",
+              "type": "any",
+              "optional": false,
+              "description": "实体初始化表；可含 x/y、pos={x=,y=}、speed"
+            }
+          ],
+          "returns": {
+            "type": "integer",
+            "description": "新实体 id。"
+          },
+          "signature": "sim.unit.create(opt)"
+        },
+        {
+          "name": "sim.unit.destroy",
+          "group": "sim.unit",
+          "description": "销毁指定 id 的实体，返回是否找到",
+          "params": [
+            {
+              "name": "id",
+              "type": "integer",
+              "optional": false,
+              "description": "实体 id（整数）"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.unit.destroy(id)"
+        },
+        {
+          "name": "sim.unit.clear",
+          "group": "sim.unit",
+          "description": "清空全部实体",
+          "params": [],
+          "returns": {
+            "type": "integer",
+            "description": "0。"
+          },
+          "signature": "sim.unit.clear()"
+        },
+        {
+          "name": "sim.unit.count",
+          "group": "sim.unit",
+          "description": "返回实体数量",
+          "params": [],
+          "returns": {
+            "type": "integer",
+            "description": "返回整数。"
+          },
+          "signature": "sim.unit.count()"
+        },
+        {
+          "name": "sim.unit.setPos",
+          "group": "sim.unit",
+          "description": "直接设置实体位置并停止当前移动",
+          "params": [
+            {
+              "name": "id",
+              "type": "integer",
+              "optional": false,
+              "description": "实体 id（整数）"
+            },
+            {
+              "name": "x",
+              "type": "number",
+              "optional": false,
+              "description": "坐标；具体是格子坐标还是世界坐标见函数说明"
+            },
+            {
+              "name": "y",
+              "type": "number",
+              "optional": false,
+              "description": "坐标；具体是格子坐标还是世界坐标见函数说明"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.unit.setPos(id, x, y)"
+        },
+        {
+          "name": "sim.unit.getPos",
+          "group": "sim.unit",
+          "description": "读取实体位置 {x=,y=}，不存在返回 -1,-1",
+          "params": [
+            {
+              "name": "id",
+              "type": "integer",
+              "optional": false,
+              "description": "实体 id（整数）"
+            }
+          ],
+          "returns": {
+            "type": "table",
+            "description": "返回 Lua 表；字段或结构见函数说明。"
+          },
+          "signature": "sim.unit.getPos(id)"
+        },
+        {
+          "name": "sim.unit.setSpeed",
+          "group": "sim.unit",
+          "description": "设置实体移动速度，负数按 0 处理",
+          "params": [
+            {
+              "name": "id",
+              "type": "integer",
+              "optional": false,
+              "description": "实体 id（整数）"
+            },
+            {
+              "name": "v",
+              "type": "number",
+              "optional": false,
+              "description": "值；具体含义见函数说明"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.unit.setSpeed(id, v)"
+        },
+        {
+          "name": "sim.unit.isMoving",
+          "group": "sim.unit",
+          "description": "判断实体是否正在移动",
+          "params": [
+            {
+              "name": "id",
+              "type": "integer",
+              "optional": false,
+              "description": "实体 id（整数）"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.unit.isMoving(id)"
+        },
+        {
+          "name": "sim.unit.isArrived",
+          "group": "sim.unit",
+          "description": "判断实体是否已到达终点",
+          "params": [
+            {
+              "name": "id",
+              "type": "integer",
+              "optional": false,
+              "description": "实体 id（整数）"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "true 表示成功/成立，false 表示失败/不成立。"
+          },
+          "signature": "sim.unit.isArrived(id)"
+        },
+        {
+          "name": "sim.unit.follow",
+          "group": "sim.unit",
+          "description": "让实体沿给定路径或最近路径移动；cameraflag 用于坐标转换，路径为空/无地图时返回 false。",
+          "params": [
+            {
+              "name": "cameraflag",
+              "type": "string",
+              "optional": false,
+              "description": "相机名，用于把路径点从相机坐标系转到地图坐标"
+            },
+            {
+              "name": "id",
+              "type": "integer",
+              "optional": false,
+              "description": "实体 id（整数）"
+            },
+            {
+              "name": "path",
+              "type": "table",
+              "optional": true,
+              "description": "可选路径点数组；省略时使用最近一次路径"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "实体是否已开始移动；路径不足两点时为 false，但可能已标记到达。"
+          },
+          "notes": "如果没有传 path，会使用 LastPath()；路径点会被当作 grid 坐标。实体路径只有一个点时，实体立即标记到达且 moving=false。",
+          "examples": [
+            "sim.unit.follow(\"cam\", id, {{x=0,y=0},{x=1,y=0}})"
+          ],
+          "signature": "sim.unit.follow(cameraflag, id, path?)"
+        },
+        {
+          "name": "sim.unit.all",
+          "group": "sim.unit",
+          "description": "返回全部实体数组（id/x/y/speed/moving/arrived）",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "返回 Lua 表；字段或结构见函数说明。"
+          },
+          "signature": "sim.unit.all()"
+        }
+      ]
+    },
+    {
+      "id": "sim.set",
+      "title": "引擎设置与脚本配置",
+      "description": "引擎设置白名单、settings.json、脚本私有配置表和 JSON 文件读写。",
+      "functions": [
+        {
+          "name": "sim.set.engine",
+          "group": "sim.set",
+          "description": "按白名单读写引擎设置；只传 key 时读取，传 key/value 时写入并回显新值，未知 key 返回 nil。",
+          "params": [
+            {
+              "name": "key",
+              "type": "string",
+              "optional": false,
+              "description": "设置键：fps/vsync/aa/lineWidth/backGrid/obsvalue/worldRange/uiZoom/uiMod/logMax/logSave/camZoomMin/camZoomMax"
+            },
+            {
+              "name": "value",
+              "type": "any",
+              "optional": true,
+              "description": "要写入的值；省略时只读取"
+            }
+          ],
+          "returns": {
+            "type": "any",
+            "description": "读取时返回当前值；写入时回显新值；未知 key 返回 nil。"
+          },
+          "notes": "只改 sfmsg.settings 字段并设置 canvas_changed；vsync 等部分设置可能需要 UI/重载才真正应用。uiMod 取 0/1/2。",
+          "examples": [
+            "sim.set.engine(\"fps\", 120)",
+            "local fps = sim.set.engine(\"fps\")"
+          ],
+          "signature": "sim.set.engine(key, value?)"
+        },
+        {
+          "name": "sim.set.engineAll",
+          "group": "sim.set",
+          "description": "返回全部引擎设置快照；字段含 fps、vsync、aa、lineWidth、backGrid、obsvalue、worldRange、uiZoom、uiMod、logMax、logSave、camZoomMin/camZoomMax，以及 camRange/mapRange 子表。",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "返回 Lua 表；字段或结构见函数说明。"
+          },
+          "signature": "sim.set.engineAll()"
+        },
+        {
+          "name": "sim.set.engineSave",
+          "group": "sim.set",
+          "description": "把引擎设置写回 config/settings.json",
+          "params": [],
+          "returns": {
+            "type": "boolean",
+            "description": "固定返回 true。"
+          },
+          "signature": "sim.set.engineSave()"
+        },
+        {
+          "name": "sim.set.engineLoad",
+          "group": "sim.set",
+          "description": "从 config/settings.json 读取引擎设置",
+          "params": [],
+          "returns": {
+            "type": "boolean",
+            "description": "固定返回 true。"
+          },
+          "signature": "sim.set.engineLoad()"
+        },
+        {
+          "name": "sim.set.engineReset",
+          "group": "sim.set",
+          "description": "恢复默认 UI 配色与绘制配色",
+          "params": [],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "notes": "只恢复 UI 配色和绘制配色，不重置其它设置。",
+          "signature": "sim.set.engineReset()"
+        },
+        {
+          "name": "sim.set.get",
+          "group": "sim.set",
+          "description": "读取脚本配置，缺省时返回 def",
+          "params": [
+            {
+              "name": "key",
+              "type": "string",
+              "optional": false,
+              "description": "配置键（字符串）"
+            },
+            {
+              "name": "def",
+              "type": "any",
+              "optional": false,
+              "description": "缺省值"
+            }
+          ],
+          "returns": {
+            "type": "any",
+            "description": "返回任意 Lua 值。"
+          },
+          "signature": "sim.set.get(key, def)"
+        },
+        {
+          "name": "sim.set.put",
+          "group": "sim.set",
+          "description": "写入脚本配置并回显",
+          "params": [
+            {
+              "name": "key",
+              "type": "string",
+              "optional": false,
+              "description": "配置键（字符串）"
+            },
+            {
+              "name": "v",
+              "type": "any",
+              "optional": false,
+              "description": "值；具体含义见函数说明"
+            }
+          ],
+          "returns": {
+            "type": "any",
+            "description": "返回任意 Lua 值。"
+          },
+          "signature": "sim.set.put(key, v)"
+        },
+        {
+          "name": "sim.set.default",
+          "group": "sim.set",
+          "description": "仅当配置键不存在时写入默认值，返回最终值。",
+          "params": [
+            {
+              "name": "key",
+              "type": "string",
+              "optional": false,
+              "description": "配置键（字符串）"
+            },
+            {
+              "name": "v",
+              "type": "any",
+              "optional": false,
+              "description": "配置键缺省时写入的值"
+            }
+          ],
+          "returns": {
+            "type": "any",
+            "description": "返回最终生效的值。"
+          },
+          "notes": "已存在且非 nil 时不会覆盖。",
+          "signature": "sim.set.default(key, v)"
+        },
+        {
+          "name": "sim.set.apply",
+          "group": "sim.set",
+          "description": "把 src 表中所有键值覆盖写入脚本配置，返回写入条数。",
+          "params": [
+            {
+              "name": "src",
+              "type": "table",
+              "optional": false,
+              "description": "源配置表"
+            }
+          ],
+          "returns": {
+            "type": "integer",
+            "description": "返回整数。"
+          },
+          "signature": "sim.set.apply(src)"
+        },
+        {
+          "name": "sim.set.all",
+          "group": "sim.set",
+          "description": "返回脚本配置表的深拷贝",
+          "params": [],
+          "returns": {
+            "type": "table",
+            "description": "返回 Lua 表；字段或结构见函数说明。"
+          },
+          "signature": "sim.set.all()"
+        },
+        {
+          "name": "sim.set.clear",
+          "group": "sim.set",
+          "description": "清空脚本配置表",
+          "params": [],
+          "returns": {
+            "type": "nil",
+            "description": "无返回值（Lua nil）。"
+          },
+          "signature": "sim.set.clear()"
+        },
+        {
+          "name": "sim.set.save",
+          "group": "sim.set",
+          "description": "把脚本配置另存为 JSON 文件",
+          "params": [
+            {
+              "name": "path",
+              "type": "string",
+              "optional": false,
+              "description": "文件路径；相对路径的基准取决于实现"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "写入成功 true，打开文件失败 false。"
+          },
+          "signature": "sim.set.save(path)"
+        },
+        {
+          "name": "sim.set.load",
+          "group": "sim.set",
+          "description": "读取 JSON 文件并把顶层对象逐键写入脚本配置；文件打不开或顶层不是对象时返回 false。",
+          "params": [
+            {
+              "name": "path",
+              "type": "string",
+              "optional": false,
+              "description": "文件路径；相对路径的基准取决于实现"
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": "读取并覆盖成功 true，失败 false。"
+          },
+          "signature": "sim.set.load(path)"
+        }
+      ]
+    }
+  ]
+}

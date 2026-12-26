@@ -1,0 +1,28 @@
+{
+    "tabs": [
+        {
+            "isLua": true,
+            "isModified": false,
+            "lang": "lua",
+            "mod": 2,
+            "name": "script_map",
+            "path": "./projects/demo/"
+        },
+        {
+            "isLua": true,
+            "isModified": false,
+            "lang": "lua",
+            "mod": 2,
+            "name": "script_algorithm",
+            "path": "./projects/demo/"
+        },
+        {
+            "isLua": true,
+            "isModified": false,
+            "lang": "lua",
+            "mod": 2,
+            "name": "script_entity",
+            "path": "./projects/demo/"
+        }
+    ]
+}

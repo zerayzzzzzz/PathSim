@@ -1,0 +1,64 @@
+{
+    "cre": 1,
+    "creater": [
+        {
+            "createname": "随机",
+            "mask": 1
+        },
+        {
+            "createname": "自定义",
+            "mask": 2
+        }
+    ],
+    "kinds": [
+        {
+            "IsScript": false,
+            "explain": "由正方形网格构成的地图，使用一维数组存储网格数据",
+            "kindname": "正方形网格",
+            "mask": 1,
+            "scriptPath": ""
+        },
+        {
+            "IsScript": false,
+            "explain": "斜45度等轴测/菱形网格构成的地图，使用一维数组存储网格数据",
+            "kindname": "等轴测网格",
+            "mask": 2,
+            "scriptPath": ""
+        },
+        {
+            "IsScript": false,
+            "explain": "使用一维数组存储网格数据",
+            "kindname": "六边形平顶网格",
+            "mask": 3,
+            "scriptPath": ""
+        },
+        {
+            "IsScript": false,
+            "explain": "使用一维数组存储网格数据",
+            "kindname": "六边形尖顶网格",
+            "mask": 4,
+            "scriptPath": ""
+        },
+        {
+            "IsScript": false,
+            "explain": "由节点和路径线组成的地图，使用邻接表存储路径信息",
+            "kindname": "导航图",
+            "mask": 5,
+            "scriptPath": ""
+        },
+        {
+            "IsScript": false,
+            "explain": "不规则图形地图，使用邻接表存储面片信息",
+            "kindname": "导航网格",
+            "mask": 6,
+            "scriptPath": ""
+        },
+        {
+            "IsScript": true,
+            "explain": "Complete Lua-drawn grid map (12x10, walls, start, goal)",
+            "kindname": "DemoScriptGrid",
+            "mask": 7,
+            "scriptPath": "projects/demo/script_map.lua"
+        }
+    ]
+}

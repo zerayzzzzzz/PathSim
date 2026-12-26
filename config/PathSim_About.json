@@ -1,0 +1,98 @@
+{
+  "schema": "pathsim.about.v1",
+  "title": "PathSim",
+  "subtitle": "寻路模拟器",
+  "version": "1.0",
+  "status": "开发版",
+  "author": "zeray",
+  "platform": "Windows / MSVC",
+  "summary": "PathSim 是一个面向寻路算法学习、调试和可视化的桌面模拟器。它把地图、寻路算法、脚本算法、渲染注入、文本编辑和运行统计放在同一个界面中，适合边看边改、边跑边比较。",
+  "description": [
+    "PathSim 使用 SDL3 管理窗口和输入，使用 OpenGL 3.3 渲染地图与 Lua 注入图形，使用 Dear ImGui 构建操作界面。",
+    "程序内置正方形、等轴测、六边形、导航图和导航网格等地图结构，支持多种内置寻路算法，也支持用 Lua 注册脚本算法和脚本地图。",
+    "Lua 脚本部分使用 Lua 5.4 与 sol2。脚本可以通过 sim 表访问地图、算法、渲染、实体、配置和通用工具函数。",
+    "项目还带有代码文本编辑器、主题配色、运行日志、脚本输出和脚本接口说明表，方便从一个最小示例逐步扩展成完整实验。"
+  ],
+  "features": [
+    {
+      "title": "多种地图结构",
+      "text": "支持正方形网格、等轴测网格、平顶六边形、尖顶六边形、导航图和导航网格。"
+    },
+    {
+      "title": "多种寻路算法",
+      "text": "内置 BFS、Dijkstra、A*、JPS、HPA*、Lazy Theta*、D* Lite、流场等算法，并支持脚本算法。"
+    },
+    {
+      "title": "可编辑地图",
+      "text": "提供地块、代价、障碍物、起点、终点、橡皮等笔刷，可以直接在绘制区编辑地图。"
+    },
+    {
+      "title": "可视化运行",
+      "text": "支持运行、暂停、单步、重置、查看路径、探索节点和统计信息。"
+    },
+    {
+      "title": "Lua 脚本扩展",
+      "text": "脚本可以修改地图、切换算法、注册脚本算法、创建实体、绘制自定义图形和读取/写入配置。"
+    },
+    {
+      "title": "脚本渲染注入",
+      "text": "支持自定义着色器、内置三角/点/线/文字绘制配置、VAO 布局和 uniform 参数。"
+    },
+    {
+      "title": "文本编辑器",
+      "text": "支持在项目内新建、导入、编辑、保存 Lua、C++、头文件、JSON、着色器和其他文本文件。"
+    },
+    {
+      "title": "界面与配色",
+      "text": "支持深色/浅色/复古界面模式、UI 缩放、主题色、绘制颜色、背景网格和代价显示开关。"
+    }
+  ],
+  "tech_stack": [
+    {
+      "name": "C++17",
+      "role": "主要实现语言"
+    },
+    {
+      "name": "SDL3",
+      "role": "窗口、输入和 OpenGL 上下文"
+    },
+    {
+      "name": "OpenGL 3.3",
+      "role": "地图、图形、文字和 ImGui 渲染"
+    },
+    {
+      "name": "Dear ImGui",
+      "role": "工具窗口、表格、标签页和参数面板"
+    },
+    {
+      "name": "Lua 5.4",
+      "role": "用户脚本和扩展逻辑"
+    },
+    {
+      "name": "sol2",
+      "role": "Lua 与 C++ 的绑定层"
+    },
+    {
+      "name": "Clipper2",
+      "role": "多边形/导航网格相关几何处理"
+    },
+    {
+      "name": "FreeType",
+      "role": "TrueType 字体字形加载与文字图集"
+    },
+    {
+      "name": "nlohmann/json",
+      "role": "项目配置、设置和脚本配置读写"
+    },
+    {
+      "name": "glm",
+      "role": "向量、矩阵和坐标运算"
+    }
+  ],
+  "credits": [
+    "感谢 SDL3、Dear ImGui、Lua、sol2、Clipper2、FreeType、nlohmann/json、glm 等开源项目提供基础能力。",
+    "字体使用项目内的 simhei.ttf；文字渲染通过 FreeType 生成字形图集。"
+  ],
+  "license": "PathSim 自身的分发许可由作者确定；SDL3、Dear ImGui、Lua、sol2、Clipper2、FreeType、nlohmann/json、glm 等第三方组件遵循各自许可证。",
+  "copyright": "Copyright (c) zeray"
+}
